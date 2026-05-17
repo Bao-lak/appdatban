@@ -1,0 +1,11 @@
+# Ignore uploaded images
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+
+# Ignore backup files
+*.bak
+*.tmp
+
