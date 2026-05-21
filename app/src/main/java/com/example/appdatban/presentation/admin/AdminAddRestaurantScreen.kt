@@ -1,6 +1,9 @@
 package com.example.appdatban.presentation.admin
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.os.Build
+import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -133,7 +136,7 @@ fun AdminAddRestaurantScreen(
             Field("Quận/Khu vực", district) { district = it }
             // Image picker section
             Text("Ảnh nhà hàng", style = MaterialTheme.typography.titleSmall)
-            
+
             if (imageUrl.isNotBlank()) {
                 Card(
                     modifier = Modifier.fillMaxWidth().height(180.dp),
@@ -148,7 +151,7 @@ fun AdminAddRestaurantScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            
+
             OutlinedButton(
                 onClick = { imagePickerLauncher.launch("image/*") },
                 enabled = !state.isUploadingImage,
@@ -218,19 +221,22 @@ fun AdminAddRestaurantScreen(
 
 private fun uriToCacheFile(uri: Uri, context: Context): File? {
     return runCatching {
-        val mime = context.contentResolver.getType(uri).orEmpty().lowercase()
-        val extension = when {
-            mime.contains("png") -> ".png"
-            mime.contains("webp") -> ".webp"
-            mime.contains("gif") -> ".gif"
-            else -> ".jpg"
-        }
-        val tempFile = File.createTempFile("restaurant_upload_", extension, context.cacheDir)
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(tempFile).use { output ->
-                input.copyTo(output)
+        // Luôn chuẩn hoá ảnh người dùng chọn thành JPEG để backend dễ chấp nhận.
+        val tempFile = File.createTempFile("restaurant_upload_", ".jpg", context.cacheDir)
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            ImageDecoder.decodeBitmap(source)
+        } else {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                BitmapFactory.decodeStream(input)
             }
         } ?: return null
+
+        FileOutputStream(tempFile).use { output ->
+            if (!bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, output)) {
+                return null
+            }
+        }
         tempFile
     }.getOrNull()
 }

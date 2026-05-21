@@ -12,11 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.appdatban.presentation.booking.BookingScreen
 import com.example.appdatban.presentation.favorites.FavoritesViewModel
 import com.example.appdatban.presentation.home.HomeScreen
@@ -39,7 +41,7 @@ fun MainNavHost() {
         composable(MainRoute.HOME.route) {
             val favVm: FavoritesViewModel = hiltViewModel()
             HomeScreen(
-                onRestaurantClick = { /* navigate to detail via global nav if needed */ },
+                onRestaurantClick = { restaurant -> navController.navigate(Routes.detail(restaurant.id)) },
                 onHistoryClick = {},
                 onLogout = {},
                 onToggleFavorite = { id -> favVm.toggle(id) },
@@ -55,6 +57,30 @@ fun MainNavHost() {
         }
         composable(MainRoute.PROFILE.route) {
             ProfileScreen()
+        }
+
+        composable(
+            route = Routes.DETAIL,
+            arguments = listOf(navArgument("restaurantId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("restaurantId") ?: return@composable
+            RestaurantDetailScreen(
+                restaurantId = id,
+                onBack = { navController.popBackStack() },
+                onBookClick = { restaurantId -> navController.navigate(Routes.booking(restaurantId)) }
+            )
+        }
+
+        composable(
+            route = Routes.BOOKING,
+            arguments = listOf(navArgument("restaurantId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getInt("restaurantId") ?: return@composable
+            BookingScreen(
+                restaurantId = id,
+                onBack = { navController.popBackStack() },
+                onBookingSuccess = { navController.popBackStack(MainRoute.HOME.route, inclusive = false) }
+            )
         }
     }
 }

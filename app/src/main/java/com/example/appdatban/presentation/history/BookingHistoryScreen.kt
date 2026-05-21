@@ -47,7 +47,7 @@ import com.example.appdatban.presentation.common.LoadingState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookingHistoryScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     viewModel: BookingHistoryViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,8 +65,10 @@ fun BookingHistoryScreen(
             TopAppBar(
                 title = { Text("Lịch sử đặt bàn") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                        }
                     }
                 }
             )

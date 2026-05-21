@@ -70,30 +70,35 @@ interface ApiService {
     @POST("admin_add_restaurant.php")
     suspend fun adminAddRestaurant(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Body body: AdminAddRestaurantRequest
     ): AdminAddRestaurantResponse
 
     @GET("admin_bookings.php")
     suspend fun adminListBookings(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Query("status") status: String? = null
     ): AdminBookingsListResponse
 
     @POST("admin_booking_action.php")
     suspend fun adminBookingAction(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Body body: Map<String, @JvmSuppressWildcards Any?>
     ): AdminBookingActionResponse
 
     @GET("admin_restaurants.php")
     suspend fun adminListRestaurants(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Query("status") status: String? = null
     ): AdminRestaurantsListResponse
 
     @POST("admin_restaurant_action.php")
     suspend fun adminRestaurantAction(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Body body: AdminRestaurantActionRequest
     ): AdminRestaurantActionResponse
 
@@ -101,6 +106,7 @@ interface ApiService {
     @POST("admin_upload_image.php")
     suspend fun uploadRestaurantImage(
         @Header("Authorization") auth: String,
+        @Query("token") token: String? = null,
         @Part image: MultipartBody.Part
     ): ImageUploadResponse
 }

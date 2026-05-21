@@ -76,8 +76,8 @@ fun LoginScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF2E7D32), // Dark green
-                            Color(0xFF4CAF50)  // Light green
+                            Color(0xFFFF6A00),
+                            Color(0xFFFFA726)
                         )
                     )
                 )
@@ -102,7 +102,7 @@ fun LoginScreen(
                     Icon(
                         imageVector = Icons.Filled.Restaurant,
                         contentDescription = "Restaurant",
-                        tint = Color(0xFF2E7D32),
+                        tint = Color(0xFFFF6A00),
                         modifier = Modifier.size(48.dp)
                     )
                 }
@@ -143,7 +143,7 @@ fun LoginScreen(
                         value = email,
                         onValueChange = { email = it },
                         label = { Text("Email") },
-                        leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -155,7 +155,7 @@ fun LoginScreen(
                         value = password,
                         onValueChange = { password = it },
                         label = { Text("Mật khẩu") },
-                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
@@ -180,7 +180,7 @@ fun LoginScreen(
                         onClick = { viewModel.login(email, password) },
                         enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF2E7D32),
+                            containerColor = Color(0xFFFF6A00),
                             disabledContainerColor = Color(0xFFBDBDBD)
                         ),
                         shape = RoundedCornerShape(8.dp),

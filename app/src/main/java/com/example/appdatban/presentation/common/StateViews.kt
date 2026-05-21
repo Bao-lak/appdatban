@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
-    CircularProgressIndicator(modifier = modifier)
+    CircularProgressIndicator(modifier = modifier, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -38,12 +38,12 @@ fun ErrorState(
         Icon(
             imageVector = Icons.Filled.Warning,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error
+            tint = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = message,
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -67,7 +67,7 @@ fun EmptyState(
         Icon(
             imageVector = Icons.Filled.Info,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.height(8.dp))
         Text(

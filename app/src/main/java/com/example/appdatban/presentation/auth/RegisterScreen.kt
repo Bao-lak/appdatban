@@ -87,8 +87,8 @@ fun RegisterScreen(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF2E7D32),
-                            Color(0xFF4CAF50)
+                            Color(0xFFFF6A00),
+                            Color(0xFFFFA726)
                         )
                     )
                 )
@@ -112,7 +112,7 @@ fun RegisterScreen(
                     Icon(
                         imageVector = Icons.Filled.Restaurant,
                         contentDescription = "Restaurant",
-                        tint = Color(0xFF2E7D32),
+                        tint = Color(0xFFFF6A00),
                         modifier = Modifier.size(48.dp)
                     )
                 }
@@ -149,7 +149,7 @@ fun RegisterScreen(
                         value = fullName,
                         onValueChange = { fullName = it },
                         label = { Text("Họ và tên") },
-                        leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp)
@@ -159,7 +159,7 @@ fun RegisterScreen(
                         value = email,
                         onValueChange = { email = it },
                         label = { Text("Email") },
-                        leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -170,7 +170,7 @@ fun RegisterScreen(
                         value = phone,
                         onValueChange = { phone = it },
                         label = { Text("Số điện thoại (tuỳ chọn)") },
-                        leadingIcon = { Icon(Icons.Filled.Phone, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Phone, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -181,7 +181,7 @@ fun RegisterScreen(
                         value = password,
                         onValueChange = { password = it },
                         label = { Text("Mật khẩu") },
-                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFFFF6A00)) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
@@ -206,7 +206,7 @@ fun RegisterScreen(
                         },
                         enabled = !state.isLoading,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF2E7D32),
+                            containerColor = Color(0xFFFF6A00),
                             disabledContainerColor = Color(0xFFBDBDBD)
                         ),
                         shape = RoundedCornerShape(8.dp),

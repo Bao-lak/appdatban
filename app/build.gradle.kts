@@ -20,7 +20,7 @@ android {
             .orNull
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
-            ?: "http://192.168.0.100/backend/"
+            ?: "http://192.168.0.102/backend/"
         buildConfigField(
             "String",
             "API_BASE_URL",

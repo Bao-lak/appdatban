@@ -38,20 +38,34 @@ class AdminRepository @Inject constructor(
 
         if (token.isBlank()) {
             android.util.Log.e("AdminRepository", "❌ Token is empty after wait. Session: $session")
+            throw IllegalStateException("Bạn đã bị đăng xuất. Vui lòng đăng nhập lại.")
         } else {
             android.util.Log.d("AdminRepository", "✅ Using token: ${token.take(10)}... for user ${session?.userId}")
         }
-        return if (token.isBlank()) "" else "Bearer $token"
+        return "Bearer $token"
+    }
+
+    // Expose raw token value (without Bearer) for query param fallback
+    private suspend fun rawToken(): String {
+        val waitedSession = withTimeoutOrNull(1200) {
+            prefs.sessionFlow.first { session -> !session?.token.isNullOrBlank() }
+        }
+        val session = waitedSession ?: prefs.sessionFlow.firstOrNull()
+        val token = session?.token.orEmpty()
+        if (token.isBlank()) {
+            throw IllegalStateException("Bạn đã bị đăng xuất. Vui lòng đăng nhập lại.")
+        }
+        return token
     }
 
     suspend fun addRestaurant(req: AdminAddRestaurantRequest): AdminAddRestaurantResponse {
-        return runCatching { api.adminAddRestaurant(authHeader(), req) }
+        return runCatching { api.adminAddRestaurant(authHeader(), rawToken(), req) }
             .getOrElse { e -> AdminAddRestaurantResponse(false, message = errorMessage(e)) }
     }
 
     suspend fun listBookings(status: String?): Result<List<AdminBooking>> {
         return runCatching<List<AdminBooking>> {
-            val response = api.adminListBookings(authHeader(), status)
+            val response = api.adminListBookings(authHeader(), rawToken(), status)
             if (!response.success) {
                 throw IllegalStateException(response.message ?: "Không thể lấy danh sách đơn đặt bàn")
             }
@@ -63,7 +77,7 @@ class AdminRepository @Inject constructor(
 
     suspend fun action(bookingId: Int, action: String): AdminBookingActionResponse {
         val body = mapOf("booking_id" to bookingId, "action" to action)
-        return runCatching { api.adminBookingAction(authHeader(), body) }
+        return runCatching { api.adminBookingAction(authHeader(), rawToken(), body) }
             .getOrElse { e -> AdminBookingActionResponse(false, message = errorMessage(e)) }
     }
 
@@ -71,7 +85,7 @@ class AdminRepository @Inject constructor(
         // Try once, and if we detect an auth/token-related failure (likely a transient
         // race where DataStore wasn't ready), wait briefly and retry one more time.
         return runCatching<List<AdminRestaurant>> {
-            var response = api.adminListRestaurants(authHeader(), status)
+            val response = api.adminListRestaurants(authHeader(), rawToken(), status)
             if (!response.success) {
                 throw IllegalStateException(response.message ?: "Không thể lấy danh sách nhà hàng")
             }
@@ -79,11 +93,11 @@ class AdminRepository @Inject constructor(
         }.recoverCatching { e ->
             val msg = errorMessage(e)
             // If the error message or exception looks like an auth failure, retry once.
-            val isAuthError = msg?.contains("Thiếu hoặc sai token") == true || msg?.contains("Token") == true || (e is retrofit2.HttpException && e.code() == 401)
+            val isAuthError = msg.contains("Thiếu hoặc sai token") || msg.contains("Token") || (e is HttpException && e.code() == 401)
             if (isAuthError) {
                 try {
                     kotlinx.coroutines.delay(300)
-                    val response2 = api.adminListRestaurants(authHeader(), status)
+                    val response2 = api.adminListRestaurants(authHeader(), rawToken(), status)
                     if (!response2.success) throw IllegalStateException(response2.message ?: "Không thể lấy danh sách nhà hàng")
                     return@recoverCatching response2.data
                 } catch (e2: Throwable) {
@@ -108,19 +122,19 @@ class AdminRepository @Inject constructor(
             openTime = req.openTime,
             closeTime = req.closeTime
         )
-        return runCatching { api.adminRestaurantAction(authHeader(), body) }
+        return runCatching { api.adminRestaurantAction(authHeader(), rawToken(), body) }
             .getOrElse { e -> AdminRestaurantActionResponse(false, message = errorMessage(e)) }
     }
 
     suspend fun deleteRestaurant(restaurantId: Int): AdminRestaurantActionResponse {
         val body = AdminRestaurantActionRequest(action = "delete", restaurantId = restaurantId)
-        return runCatching { api.adminRestaurantAction(authHeader(), body) }
+        return runCatching { api.adminRestaurantAction(authHeader(), rawToken(), body) }
             .getOrElse { e -> AdminRestaurantActionResponse(false, message = errorMessage(e)) }
     }
 
     suspend fun setRestaurantStatus(restaurantId: Int, status: String): AdminRestaurantActionResponse {
         val body = AdminRestaurantActionRequest(action = "status", restaurantId = restaurantId, status = status)
-        return runCatching { api.adminRestaurantAction(authHeader(), body) }
+        return runCatching { api.adminRestaurantAction(authHeader(), rawToken(), body) }
             .getOrElse { e -> AdminRestaurantActionResponse(false, message = errorMessage(e)) }
     }
 
@@ -131,15 +145,36 @@ class AdminRepository @Inject constructor(
                 throw IllegalArgumentException("File không tồn tại: $imageFilePath")
             }
 
-            val requestBody = file.asRequestBody("image/*".toMediaType())
+            val requestBody = file.asRequestBody("image/jpeg".toMediaType())
             val part = MultipartBody.Part.createFormData("image", file.name, requestBody)
 
-            val resp = api.uploadRestaurantImage(authHeader(), part)
+            val tokenRaw = try { rawToken() } catch (e: Throwable) { null }
+            val resp = api.uploadRestaurantImage(authHeader(), tokenRaw, part)
             if (!resp.success) {
                 throw IllegalStateException(resp.message ?: "Upload ảnh thất bại")
             }
             resp.imageUrl ?: throw IllegalStateException("Không nhận được URL ảnh từ server")
-        }.mapCatching { it }
+        }.recoverCatching { e ->
+            val msg = errorMessage(e)
+            // If the error message or exception looks like an auth failure, retry once after delay.
+            val isAuthError = msg.contains("Token") || msg.contains("đăng xuất") || (e is HttpException && e.code() == 401)
+            if (isAuthError) {
+                try {
+                    kotlinx.coroutines.delay(500)
+                    val file = File(imageFilePath)
+                    val requestBody = file.asRequestBody("image/jpeg".toMediaType())
+                    val part = MultipartBody.Part.createFormData("image", file.name, requestBody)
+                    val resp = api.uploadRestaurantImage(authHeader(), try { rawToken() } catch (e: Throwable) { null }, part)
+                    if (!resp.success) {
+                        throw IllegalStateException(resp.message ?: "Upload ảnh thất bại")
+                    }
+                    return@recoverCatching resp.imageUrl ?: throw IllegalStateException("Không nhận được URL ảnh từ server")
+                } catch (e2: Throwable) {
+                    throw IllegalStateException(errorMessage(e2))
+                }
+            }
+            throw IllegalStateException(msg)
+        }
     }
 
     private fun errorMessage(e: Throwable): String = when (e) {

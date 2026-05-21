@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -50,7 +51,7 @@ import com.example.appdatban.presentation.common.LoadingState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onRestaurantClick: (Restaurant) -> Unit = {},
     viewModel: FavoritesViewModel = hiltViewModel()
 ) {
@@ -61,9 +62,15 @@ fun FavoritesScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Nhà hàng yêu thích", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = Color(0xFFFF6A00)
+                ),
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                        }
                     }
                 }
             )
@@ -121,7 +128,7 @@ private fun FavoriteCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(2.dp, Color(0xFF4CAF50), RoundedCornerShape(12.dp))
+            .border(2.dp, Color(0xFFFF6A00), RoundedCornerShape(12.dp))
             .clickable { onClick() },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp),
@@ -151,7 +158,7 @@ private fun FavoriteCard(
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         contentDescription = if (isFavorite) "Bỏ yêu thích" else "Thêm yêu thích",
-                        tint = if (isFavorite) Color(0xFFFF4D6D) else Color(0xFF999999)
+                        tint = if (isFavorite) Color(0xFFFF4D6D) else Color(0xFFFFA726)
                     )
                 }
             }
@@ -166,7 +173,7 @@ private fun FavoriteCard(
                         Icons.Filled.LocationOn,
                         null,
                         modifier = Modifier.size(16.dp),
-                        tint = Color(0xFF2E7D32)
+                        tint = Color(0xFFFF6A00)
                     )
                     Spacer(Modifier.size(6.dp))
                     Text(
@@ -179,7 +186,7 @@ private fun FavoriteCard(
                         Icons.Filled.Star,
                         null,
                         modifier = Modifier.size(16.dp),
-                        tint = Color(0xFFFFB800)
+                        tint = Color(0xFFFFA000)
                     )
                     Spacer(Modifier.size(6.dp))
                     Text(
@@ -206,7 +213,7 @@ private fun EmptyFavoritesState(modifier: Modifier = Modifier) {
             imageVector = Icons.Filled.FavoriteBorder,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
-            tint = Color(0xFFBDBDBD)
+            tint = Color(0xFFFFA726)
         )
         Spacer(Modifier.height(16.dp))
         Text(
